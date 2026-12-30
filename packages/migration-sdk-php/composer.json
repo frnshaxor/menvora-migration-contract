@@ -1,0 +1,21 @@
+{
+  "name": "menvora/migration-sdk",
+  "description": "Public PHP reference SDK and reference importer for menvora-migration-bundle/1 (Panel Custom Mandiri).",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.1",
+    "ext-json": "*",
+    "ext-openssl": "*",
+    "ext-sodium": "*"
+  },
+  "suggest": {
+    "ext-pdo_sqlite": "Required by the runnable SQLite reference importer",
+    "ext-bcmath": "Recommended for large ledger sums"
+  },
+  "autoload": {
+    "psr-4": {
+      "Menvora\\Migration\\": "src/"
+    }
+  }
+}

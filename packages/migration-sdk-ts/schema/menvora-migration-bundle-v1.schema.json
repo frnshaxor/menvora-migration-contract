@@ -1,0 +1,990 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://router.menvorainterasia.com/schemas/menvora-migration-bundle-v1.schema.json",
+  "title": "Menvora Migration Bundle v1 manifest",
+  "description": "Manifest header for menvora-migration-bundle/1. The header is authenticated as AAD for every encrypted payload chunk.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "migrationId",
+    "createdAt",
+    "source",
+    "metadata",
+    "entities",
+    "assets",
+    "rowCounts",
+    "checksum",
+    "encryption"
+  ],
+  "properties": {
+    "formatVersion": {
+      "const": "menvora-migration-bundle/1"
+    },
+    "migrationId": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "createdAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "app",
+        "appVersion",
+        "schemaVersion",
+        "tenantId",
+        "tenantSlug"
+      ],
+      "properties": {
+        "app": {
+          "type": "string",
+          "minLength": 1
+        },
+        "appVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schemaVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tenantId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "tenantSlug": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{2,29}$"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourcePanel",
+        "primaryDomain",
+        "customDomains",
+        "exportedBy",
+        "exportedAt"
+      ],
+      "properties": {
+        "sourcePanel": {
+          "enum": [
+            "hosted",
+            "custom_vps",
+            "custom_laravel",
+            "custom_mandiri"
+          ]
+        },
+        "sourceBaseUrl": {
+          "type": "string",
+          "minLength": 1
+        },
+        "primaryDomain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "customDomains": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^/\\\\]+$"
+          }
+        },
+        "exportedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exportedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "minItems": 30,
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "file",
+          "rowCount",
+          "byteSize",
+          "sha256"
+        ],
+        "properties": {
+          "name": {
+            "enum": [
+              "tenant_settings",
+              "tenant_branding",
+              "staff_users",
+              "member_users",
+              "member_wallets",
+              "member_ledger_transactions",
+              "member_api_keys",
+              "model_aliases",
+              "model_sell_prices",
+              "plans",
+              "plan_purchases",
+              "member_entitlements",
+              "vouchers",
+              "voucher_redemptions",
+              "referral_rules",
+              "referral_rewards",
+              "announcements",
+              "announcement_dismissals",
+              "assets",
+              "tenant_domains",
+              "webhook_endpoints",
+              "webhook_deliveries",
+              "inbound_payment_webhooks",
+              "tenant_payment_gateways",
+              "payment_transactions",
+              "tenant_email_settings",
+              "reseller_credentials",
+              "notifications",
+              "request_logs",
+              "audit_logs"
+            ]
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^tables/[a-z0-9_]+\\.jsonl$"
+          },
+          "rowCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "byteSize": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "tenant_settings"
+              },
+              "file": {
+                "const": "tables/tenant_settings.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "tenant_branding"
+              },
+              "file": {
+                "const": "tables/tenant_branding.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "staff_users"
+              },
+              "file": {
+                "const": "tables/staff_users.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "member_users"
+              },
+              "file": {
+                "const": "tables/member_users.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "member_wallets"
+              },
+              "file": {
+                "const": "tables/member_wallets.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "member_ledger_transactions"
+              },
+              "file": {
+                "const": "tables/member_ledger_transactions.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "member_api_keys"
+              },
+              "file": {
+                "const": "tables/member_api_keys.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "model_aliases"
+              },
+              "file": {
+                "const": "tables/model_aliases.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "model_sell_prices"
+              },
+              "file": {
+                "const": "tables/model_sell_prices.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "plans"
+              },
+              "file": {
+                "const": "tables/plans.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "plan_purchases"
+              },
+              "file": {
+                "const": "tables/plan_purchases.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "member_entitlements"
+              },
+              "file": {
+                "const": "tables/member_entitlements.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "vouchers"
+              },
+              "file": {
+                "const": "tables/vouchers.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "voucher_redemptions"
+              },
+              "file": {
+                "const": "tables/voucher_redemptions.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "referral_rules"
+              },
+              "file": {
+                "const": "tables/referral_rules.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "referral_rewards"
+              },
+              "file": {
+                "const": "tables/referral_rewards.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "announcements"
+              },
+              "file": {
+                "const": "tables/announcements.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "announcement_dismissals"
+              },
+              "file": {
+                "const": "tables/announcement_dismissals.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "assets"
+              },
+              "file": {
+                "const": "tables/assets.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "tenant_domains"
+              },
+              "file": {
+                "const": "tables/tenant_domains.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "webhook_endpoints"
+              },
+              "file": {
+                "const": "tables/webhook_endpoints.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "webhook_deliveries"
+              },
+              "file": {
+                "const": "tables/webhook_deliveries.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "inbound_payment_webhooks"
+              },
+              "file": {
+                "const": "tables/inbound_payment_webhooks.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "tenant_payment_gateways"
+              },
+              "file": {
+                "const": "tables/tenant_payment_gateways.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "payment_transactions"
+              },
+              "file": {
+                "const": "tables/payment_transactions.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "tenant_email_settings"
+              },
+              "file": {
+                "const": "tables/tenant_email_settings.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "reseller_credentials"
+              },
+              "file": {
+                "const": "tables/reseller_credentials.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "notifications"
+              },
+              "file": {
+                "const": "tables/notifications.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "request_logs"
+              },
+              "file": {
+                "const": "tables/request_logs.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "const": "audit_logs"
+              },
+              "file": {
+                "const": "tables/audit_logs.jsonl"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "file",
+          "mime",
+          "byteSize",
+          "sha256"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+          },
+          "kind": {
+            "enum": [
+              "logo",
+              "favicon",
+              "og",
+              "other"
+            ]
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^assets/[A-Za-z0-9._-]+$"
+          },
+          "mime": {
+            "enum": [
+              "image/png",
+              "image/webp"
+            ]
+          },
+          "byteSize": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "rowCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_settings",
+        "tenant_branding",
+        "staff_users",
+        "member_users",
+        "member_wallets",
+        "member_ledger_transactions",
+        "member_api_keys",
+        "model_aliases",
+        "model_sell_prices",
+        "plans",
+        "plan_purchases",
+        "member_entitlements",
+        "vouchers",
+        "voucher_redemptions",
+        "referral_rules",
+        "referral_rewards",
+        "announcements",
+        "announcement_dismissals",
+        "assets",
+        "tenant_domains",
+        "webhook_endpoints",
+        "webhook_deliveries",
+        "inbound_payment_webhooks",
+        "tenant_payment_gateways",
+        "payment_transactions",
+        "tenant_email_settings",
+        "reseller_credentials",
+        "notifications",
+        "request_logs",
+        "audit_logs"
+      ],
+      "properties": {
+        "tenant_settings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tenant_branding": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "staff_users": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "member_users": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "member_wallets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "member_ledger_transactions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "member_api_keys": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "model_aliases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "model_sell_prices": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "plans": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "plan_purchases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "member_entitlements": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "vouchers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "voucher_redemptions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "referral_rules": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "referral_rewards": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "announcements": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "announcement_dismissals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "assets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tenant_domains": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "webhook_endpoints": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "webhook_deliveries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inbound_payment_webhooks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tenant_payment_gateways": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payment_transactions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tenant_email_settings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reseller_credentials": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "notifications": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "request_logs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "audit_logs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "checksum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "total"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "sha256"
+        },
+        "total": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "encryption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "mode",
+        "chunkSize",
+        "chunkCount",
+        "plaintextBytes",
+        "kdf"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "aes-256-gcm"
+        },
+        "mode": {
+          "const": "chunked-secretstream"
+        },
+        "chunkSize": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 16777216,
+          "default": 1048576
+        },
+        "chunkCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "plaintextBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kdf": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "algorithm",
+            "salt",
+            "memoryKiB",
+            "timeCost",
+            "parallelism",
+            "keyLength"
+          ],
+          "properties": {
+            "algorithm": {
+              "const": "argon2id"
+            },
+            "salt": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{22}$"
+            },
+            "memoryKiB": {
+              "type": "integer",
+              "minimum": 8192,
+              "maximum": 1048576
+            },
+            "timeCost": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "parallelism": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "keyLength": {
+              "const": 32
+            }
+          }
+        }
+      }
+    }
+  }
+}
