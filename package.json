@@ -1,8 +1,5 @@
 {
   "name": "menvora-migration-contract",
   "private": true,
-  "packageManager": "pnpm@12.21.0",
-  "scripts": {
-    "test:migration-conformance": "pnpm --filter @menvora-reseller/migration-sdk exec vitest run tests/conformance.test.ts && php packages/migration-sdk-php/tests/conformance.php"
-  }
+  "packageManager": "pnpm@12.21.0"
 }

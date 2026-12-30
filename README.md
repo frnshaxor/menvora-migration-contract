@@ -10,7 +10,6 @@ Public, versioned contract for migrating a Menvora panel tenant to a custom pane
 - [`docs/migration/menvora-migration-bundle-v1.schema.json`](docs/migration/menvora-migration-bundle-v1.schema.json) — manifest JSON Schema (draft 2020-12); also served at `https://router.menvorainterasia.com/schemas/menvora-migration-bundle-v1.schema.json`.
 - [`packages/migration-sdk-ts/README.md`](packages/migration-sdk-ts/README.md) — TypeScript reference SDK and importer.
 - [`packages/migration-sdk-php/README.md`](packages/migration-sdk-php/README.md) — PHP reference SDK and importer.
-- `apps/api/fixtures/migration-bundle-v1/` — golden fixture used by both SDKs' conformance tests.
 
 ## Pull model
 
@@ -18,16 +17,12 @@ The owner exports an encrypted bundle from Panel Hosted, downloads it, and uploa
 destination panel. Menvora never pushes to an arbitrary custom-panel URL. The owner passphrase
 is never stored or recoverable.
 
-## Conformance
+## Reference SDK
 
-Requires Node.js 20.3+, pnpm, PHP 8.1+ with `sodium`/`openssl`/`json` (and `pdo_sqlite` for the
-PHP reference importer).
-
-```bash
-pnpm install
-pnpm --filter @menvora-reseller/migration-sdk build
-pnpm test:migration-conformance
-```
+The TypeScript and PHP SDKs include the public decryption, validation, and reference importer
+helpers used by the spec. Internal conformance fixtures and product-panel tests are not part of
+this public repository; the published specification and JSON Schema remain the source of truth
+for independent implementations.
 
 ## License
 
